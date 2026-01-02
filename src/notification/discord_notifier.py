@@ -146,7 +146,10 @@ class DiscordNotifier:
             request = Request(
                 self.config.webhook_url,
                 data=data,
-                headers={'Content-Type': 'application/json'}
+                headers={
+		    'Content-Type': 'application/json',
+		    'User-Agent': 'OdooBackupSystem/1.0'			
+		}
             )
             
             with urlopen(request, timeout=30) as response:
