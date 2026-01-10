@@ -1,39 +1,20 @@
-#!/usr/bin/env python3
 """
-Odoo Backup System - Main Entry Point
-
-This script orchestrates the complete backup process:
-1. Load configuration from environment
-2. Create backups for all configured Odoo instances
-3. Upload backups to Cloudflare R2
-4. Apply retention policy
-5. Cleanup local files
-6. Send notifications
-
-Usage:
-    python main.py                  # Run full backup
-    python main.py --instance NAME  # Backup specific instance
-    python main.py --dry-run        # Preview without changes
-    python main.py --retention-only # Only apply retention policy
+Backup controller module.
+Main controller that orchestrates the complete backup process.
 """
 
-import sys
-import argparse
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 from typing import List, Optional
 
-sys.path.insert(0, str(Path(__file__).parent))
-
-from src.utils import (
+from .utils import (
     load_config_from_env,
     BackupLogger,
-    ConfigurationError,
     OdooInstance
 )
-from src.backup import BackupOrchestrator, BackupResult
-from src.storage import R2Uploader, RetentionManager, LocalCleanup
-from src.notification import DiscordNotifier, EmailNotifier
+from .backup import BackupOrchestrator, BackupResult
+from .storage import R2Uploader, RetentionManager, LocalCleanup
+from .notification import DiscordNotifier, EmailNotifier
 
 
 class BackupController:
@@ -207,71 +188,3 @@ class BackupController:
         """Run only the retention policy."""
         self.logger.info("Running retention policy only")
         self._apply_retention_policy()
-
-
-def parse_arguments() -> argparse.Namespace:
-    """Parse command line arguments."""
-    parser = argparse.ArgumentParser(
-        description='Odoo Backup System - Automated backup to Cloudflare R2'
-    )
-    
-    parser.add_argument(
-        '--instance',
-        type=str,
-        help='Backup only the specified instance'
-    )
-    
-    parser.add_argument(
-        '--dry-run',
-        action='store_true',
-        help='Simulate backup without making changes'
-    )
-    
-    parser.add_argument(
-        '--retention-only',
-        action='store_true',
-        help='Only apply retention policy, skip backup'
-    )
-    
-    parser.add_argument(
-        '--env-file',
-        type=str,
-        default=None,
-        help='Path to .env file (default: auto-detect)'
-    )
-    
-    return parser.parse_args()
-
-
-def main() -> int:
-    """Main entry point."""
-    args = parse_arguments()
-    
-    try:
-        controller = BackupController(args.env_file)
-        
-        if args.retention_only:
-            controller.run_retention_only()
-        else:
-            results = controller.run_backup(
-                instance_filter=args.instance,
-                dry_run=args.dry_run
-            )
-            
-            failures = sum(1 for r in results if not r.success)
-            if failures > 0:
-                return 1
-        
-        return 0
-        
-    except ConfigurationError as e:
-        print(f"Configuration error: {e}", file=sys.stderr)
-        return 2
-        
-    except Exception as e:
-        print(f"Unexpected error: {e}", file=sys.stderr)
-        return 3
-
-
-if __name__ == '__main__':
-    sys.exit(main())
