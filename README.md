@@ -21,6 +21,7 @@ odoo-backup-system/
 ├── requirements.txt        # Python dependencies
 ├── .env.example           # Configuration template
 ├── src/
+├────── main.py            # Main entrypoint
 │   ├── backup/            # Backup creation modules
 │   │   ├── database_dump.py
 │   │   ├── filestore_copy.py
@@ -46,7 +47,7 @@ odoo-backup-system/
 ## Prerequisites
 
 - Python 3.10+
-- Docker with running PostgreSQL containers
+- Docker odoo instances with PostgreSQL containers
 - Cloudflare R2 bucket
 - Discord webhook URL (for alerts)
 
@@ -150,31 +151,31 @@ RETENTION_WEEKLY_WEEKS=4  # Keep Sunday backups for 4 weeks
 
 ```bash
 cd /opt/odoo-backup-system
-python3 main.py
+python3 -m src.main
 ```
 
 ### Backup a Specific Instance
 
 ```bash
-python3 main.py --instance odoo18-production
+python3 -m src.main --instance odoo18-production
 ```
 
 ### Dry Run (No Changes)
 
 ```bash
-python3 main.py --dry-run
+python3 -m src.main --dry-run
 ```
 
 ### Apply Retention Policy Only
 
 ```bash
-python3 main.py --retention-only
+python3 -m src.main --retention-only
 ```
 
 ### Test the System
 
 ```bash
-python3 scripts/test_system.py
+python3 -m scripts.test_system
 ```
 
 ## Backup Format
@@ -211,13 +212,13 @@ backup.zip
 ### Validate a Backup
 
 ```bash
-python3 scripts/restore.py backup.zip --validate-only
+python3 -m scripts.restore backup.zip --validate-only
 ```
 
 ### Restore to an Instance
 
 ```bash
-python3 scripts/restore.py backup.zip \
+python3 -m scripts.restore backup.zip \
   --db-container odoo18-db-1 \
   --db-name odoo18_restored \
   --db-user odoo \
