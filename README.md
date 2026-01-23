@@ -17,11 +17,13 @@ Automated backup solution for Odoo instances running in Docker, with Cloudflare 
 
 ```
 odoo-backup-system/
-├── main.py                 # Main entry point
 ├── requirements.txt        # Python dependencies
 ├── .env.example           # Configuration template
 ├── src/
-├────── main.py            # Main entrypoint
+│   ├──── main.py            # Main entrypoint
+│   ├────controller.py
+│   ├────cli.py
+│   ├────__init__.py
 │   ├── backup/            # Backup creation modules
 │   │   ├── database_dump.py
 │   │   ├── filestore_copy.py
@@ -147,10 +149,33 @@ RETENTION_WEEKLY_WEEKS=4  # Keep Sunday backups for 4 weeks
 
 ## Usage
 
+This project uses a Python virtual environment to isolate dependencies.  
+You have **two ways** to run the system:
+
+---
+
+      ### Option 1 (Recommended): Activate the virtual environment
+
+Run this **once per terminal session**:
+
+```bash
+source /opt/odoo-backup-system/venv/bin/activate
+```
+## After that, you can execute commands normally:
+
+```bash
+python3 -m src.main
+python3 -m src.main --dry-run
+python3 -m scripts.test_system
+```
+
+        ### Option 2: Run without activating venv
+## If you don’t activate the environment, you must always use the full path:
+
+        ### Commands:
 ### Run a Full Backup
 
 ```bash
-cd /opt/odoo-backup-system
 python3 -m src.main
 ```
 
