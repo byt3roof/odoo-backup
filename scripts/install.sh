@@ -1,6 +1,7 @@
 #!/bin/bash
 # ===========================================
 # Odoo Backup System - Installation Script
+# (Safe version with venv)
 # ===========================================
 
 set -e
@@ -9,42 +10,65 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 INSTALL_DIR="/opt/odoo-backup-system"
 SERVICE_USER="root"
+PYTHON="/home/linuxbrew/.linuxbrew/bin/python3"
 
 echo "Installing Odoo Backup System..."
 
-# Create installation directory and copy files
+# Ensure root
+if [ "$EUID" -ne 0 ]; then
+  echo "Please run as root"
+  exit 1
+fi
+
+# Create installation directory
 echo "Creating installation directory..."
 mkdir -p "$INSTALL_DIR"
 
-echo "Copying files to $INSTALL_DIR..."
+echo "Copying files..."
 cp -r "$PROJECT_DIR"/. "$INSTALL_DIR/"
 
-# Install Python dependencies
-echo "Installing Python dependencies..."
-pip3 install -r "$INSTALL_DIR/requirements.txt" --break-system-packages
+# Fix permissions
+echo "Setting ownership..."
+chown -R pepe:pepe "$INSTALL_DIR"
 
-# Create log directory
-echo "Creating log directory..."
-mkdir -p /var/log
+# Create virtualenv
+echo "Creating virtual environment..."
+sudo -u pepe $PYTHON -m venv "$INSTALL_DIR/venv"
+
+# Activate venv & install deps
+echo "Installing Python dependencies..."
+sudo -u pepe bash <<EOF
+source "$INSTALL_DIR/venv/bin/activate"
+pip install --upgrade pip
+pip install -r "$INSTALL_DIR/requirements.txt"
+EOF
+
+# Create log file
+echo "Setting up logs..."
 touch /var/log/odoo_backup.log
 chmod 644 /var/log/odoo_backup.log
 
-# Create temp directory
+# Create temp dir
 echo "Creating temp directory..."
 mkdir -p /tmp/odoo_backups
+chmod 777 /tmp/odoo_backups
 
-# Setup environment file
+# Setup .env
 if [ ! -f "$INSTALL_DIR/.env" ]; then
-    echo "Creating .env file from template..."
+    echo "Creating .env file..."
     cp "$INSTALL_DIR/.env.example" "$INSTALL_DIR/.env"
+    chown pepe:pepe "$INSTALL_DIR/.env"
+
     echo ""
-    echo "IMPORTANT: Edit $INSTALL_DIR/.env with your configuration!"
+    echo "IMPORTANT:"
+    echo "Edit config file:"
+    echo "nano $INSTALL_DIR/.env"
     echo ""
 fi
 
 # Setup cron job
 echo "Setting up cron job..."
-CRON_CMD="0 2 * * * cd $INSTALL_DIR && /usr/bin/python3 main.py >> /var/log/odoo_backup.log 2>&1"
+CRON_CMD="0 2 * * * cd $INSTALL_DIR && /usr/bin/python3 src.main.py >> /var/log/odoo_backup.log 2>&1"
 
 # Check if cron job already exists
 if ! crontab -l 2>/dev/null | grep -q "odoo-backup-system"; then
@@ -54,24 +78,27 @@ else
     echo "Cron job already exists"
 fi
 
-echo ""
-echo "===========================================
-Installation Complete!
-===========================================
 
+echo ""
+echo "==========================================="
+echo "Installation Complete!"
+echo "==========================================="
+
+echo "
 Next steps:
-1. Edit the configuration file:
+
+1) Edit config:
    nano $INSTALL_DIR/.env
 
-2. Test the backup manually:
-   cd $INSTALL_DIR
-   python3 main.py --dry-run
+2) Test:
+   $INSTALL_DIR/venv/bin/python main.py --dry-run
 
-3. Run a real backup test:
-   python3 main.py --instance <your-instance-name>
+3) Run backup:
+   $INSTALL_DIR/venv/bin/python main.py --instance NAME
 
-4. Verify the cron job:
+4) Check cron:
    crontab -l
 
-Log file location: /var/log/odoo_backup.log
+Logs:
+   /var/log/odoo_backup.log
 "
