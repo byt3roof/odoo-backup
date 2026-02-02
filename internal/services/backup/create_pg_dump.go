@@ -1,0 +1,34 @@
+package backup
+
+import (
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/byt3roof/odoo-backup/internal/config"
+	initSSH "github.com/byt3roof/odoo-backup/internal/services/ssh"
+)
+
+func CreatePgDump() {
+	cfg, err := config.LoadConfig()
+
+	container := "whit3roof-db-1"
+	dbName := "whit3roof"
+	dbUser := "odoo"
+
+	cmd := fmt.Sprintf("docker exec %s pg_dump -U %s -d %s --no-owner --no-acl -F c", container, dbUser, dbName)
+
+	localFile, err := os.Create("whit3roof_backup.sql")
+	if err != nil {
+		log.Fatalf("Failed to create file: %v", err)
+	}
+	defer localFile.Close()
+
+	fmt.Println("Streaming custom format dump...")
+	err = initSSH.StreamRemoteOutput(cfg, cmd, localFile)
+	if err != nil {
+		log.Fatalf("Streaming failed: %v", err)
+	}
+
+	fmt.Println("Bynary backup saved successfully!")
+}
