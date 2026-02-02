@@ -12,6 +12,9 @@ type Config struct {
 	SSHPassword string
 	RemoteAddr  string
 	TargetDir   string
+	FilestrPth  string
+	DBName      string
+	DBPassword  string
 }
 
 func LoadConfig() (*Config, error) {
@@ -25,6 +28,9 @@ func LoadConfig() (*Config, error) {
 		SSHPassword: os.Getenv("SSH_PASSWORD"),
 		RemoteAddr:  os.Getenv("REMOTE_ADDR"),
 		TargetDir:   os.Getenv("TARGET_ROUTE"),
+		FilestrPth:  os.Getenv("FILESTORE_PATH"),
+		DBName:      os.Getenv("DB_NAME"),
+		DBPassword:  os.Getenv("DB_PASSWORD"),
 	}
 
 	return cfg, nil
