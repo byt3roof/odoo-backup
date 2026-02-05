@@ -18,7 +18,7 @@ func CreatePgDump() {
 
 	cmd := fmt.Sprintf("docker exec %s pg_dump -U %s -d %s --no-owner --no-acl -F c", container, dbUser, dbName)
 
-	localFile, err := os.Create("whit3roof_backup.sql")
+	localFile, err := os.Create("dump.sql")
 	if err != nil {
 		log.Fatalf("Failed to create file: %v", err)
 	}
