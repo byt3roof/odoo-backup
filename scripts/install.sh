@@ -9,14 +9,21 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 INSTALL_DIR="/opt/odoo-backup-system"
-SERVICE_USER="root"
 PYTHON="/home/linuxbrew/.linuxbrew/bin/python3"
 
+# Detectar el usuario real (incluso si se ejecuta con sudo)
+if [ -n "$SUDO_USER" ]; then
+    SERVICE_USER="$SUDO_USER"
+else
+    SERVICE_USER="$(whoami)"
+fi
+
 echo "Installing Odoo Backup System..."
+echo "Installation user: $SERVICE_USER"
 
 # Ensure root
 if [ "$EUID" -ne 0 ]; then
-  echo "Please run as root"
+  echo "Please run as root or with sudo"
   exit 1
 fi
 
@@ -27,17 +34,17 @@ mkdir -p "$INSTALL_DIR"
 echo "Copying files..."
 cp -r "$PROJECT_DIR"/. "$INSTALL_DIR/"
 
-# Fix permissions
-echo "Setting ownership..."
-chown -R pepe:pepe "$INSTALL_DIR"
-
 # Create virtualenv
 echo "Creating virtual environment..."
-sudo -u pepe $PYTHON -m venv "$INSTALL_DIR/venv"
+$PYTHON -m venv "$INSTALL_DIR/venv"
+
+# Fix permissions (including venv)
+echo "Setting ownership..."
+chown -R $SERVICE_USER:$SERVICE_USER "$INSTALL_DIR"
 
 # Activate venv & install deps
 echo "Installing Python dependencies..."
-sudo -u pepe bash <<EOF
+sudo -u $SERVICE_USER bash <<EOF
 source "$INSTALL_DIR/venv/bin/activate"
 pip install --upgrade pip
 pip install -r "$INSTALL_DIR/requirements.txt"
@@ -57,7 +64,7 @@ chmod 777 /tmp/odoo_backups
 if [ ! -f "$INSTALL_DIR/.env" ]; then
     echo "Creating .env file..."
     cp "$INSTALL_DIR/.env.example" "$INSTALL_DIR/.env"
-    chown pepe:pepe "$INSTALL_DIR/.env"
+    chown $SERVICE_USER:$SERVICE_USER "$INSTALL_DIR/.env"
 
     echo ""
     echo "IMPORTANT:"
