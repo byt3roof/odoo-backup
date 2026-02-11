@@ -9,7 +9,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 INSTALL_DIR="/opt/odoo-backup-system"
-PYTHON="/home/linuxbrew/.linuxbrew/bin/python3"
+PYTHON=$(which python3) 
 
 # Detectar el usuario real (incluso si se ejecuta con sudo)
 if [ -n "$SUDO_USER" ]; then
