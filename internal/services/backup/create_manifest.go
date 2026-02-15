@@ -9,6 +9,16 @@ import (
 	initSSH "github.com/byt3roof/odoo-backup/internal/services/ssh"
 )
 
+type Manifest struct {
+	OdooDump     string            `json:"odoo_dump"`
+	DbName       string            `json:"db_name"`
+	Version      string            `json:"version"`
+	VersionInfo  []interface{}     `json:"version_info"`
+	MajorVersion string            `json:"major_version"`
+	PgVersion    string            `json:"pg_version"`
+	Modules      map[string]string `json:"modules"`
+}
+
 func CreateManifest() {
 	cfg, err := config.LoadConfig()
 	if err != nil {
