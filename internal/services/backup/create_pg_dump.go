@@ -16,7 +16,7 @@ func CreatePgDump() {
 	dbName := "whit3roof"
 	dbUser := "odoo"
 
-	cmd := fmt.Sprintf("docker exec %s pg_dump -U %s -d %s --no-owner --no-acl", container, dbUser, dbName)
+	cmd := fmt.Sprintf("docker exec %s pg_dump -U %s -d %s --no-owner --no-acl -F p", container, dbUser, dbName)
 
 	localFile, err := os.Create("dump.sql")
 	if err != nil {
