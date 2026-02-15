@@ -26,7 +26,7 @@ func CreateManifest() {
 	fmt.Println("Executing manifest queries")
 
 	for key, sql := range queries {
-		cmd := fmt.Sprintf("docker exec -e PGPASSWORD='%s' %s psql -U odoo -d whit3roof -t -c \"%s\"", cfg.FilestrPth, cfg.DBName, sql)
+		cmd := fmt.Sprintf("docker exec -e PGPASSWORD='%s' %s psql -U odoo -d whit3roof -t -A -c \"%s\"", cfg.FilestrPth, cfg.DBName, sql)
 
 		output, err := initSSH.ConnectToServer(cfg, cmd)
 		if err != nil {
