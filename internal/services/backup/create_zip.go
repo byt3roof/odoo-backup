@@ -1,0 +1,141 @@
+package backup
+
+import (
+	"archive/zip"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"sync"
+
+	"github.com/byt3roof/odoo-backup/internal/config"
+)
+
+func CreateZip() {
+	var wg sync.WaitGroup
+	wg.Add(3)
+
+	go func() {
+		defer wg.Done()
+		CreatePgDump()
+	}()
+
+	go func() {
+		defer wg.Done()
+		GetFilestore()
+	}()
+
+	go func() {
+		defer wg.Done()
+		CreateManifest()
+	}()
+
+	wg.Wait()
+
+	cfg, err := config.LoadConfig()
+	if err != nil {
+		log.Fatalf("Failed to load config for zip creation: %v", err)
+	}
+	zipFileName := cfg.Instance + "_backup.zip"
+	fmt.Println("Creating zip archive...")
+
+	err = w(zipFileName, []string{"filestore", "dump.sql", "manifest.json"})
+	if err != nil {
+		log.Fatalf("Failed to create zip: %v", err)
+	}
+
+	fmt.Printf("Created %s\n", zipFileName)
+
+	fmt.Println("Cleaning up...")
+	for _, path := range []string{"filestore", "dump.sql", "manifest.json"} {
+		if err := os.RemoveAll(path); err != nil {
+			log.Printf("Warning: Failed to delete %s: %v", path, err)
+		} else {
+			fmt.Printf("Deleted %s\n", path)
+		}
+	}
+
+	fmt.Println("Backup complete!")
+}
+
+func w(zipFileName string, paths []string) error {
+	zipFile, err := os.Create(zipFileName)
+	if err != nil {
+		return err
+	}
+	defer zipFile.Close()
+
+	zipWriter := zip.NewWriter(zipFile)
+	defer zipWriter.Close()
+
+	for _, path := range paths {
+		err := addToZip(zipWriter, path)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func addToZip(zipWriter *zip.Writer, path string) error {
+	info, err := os.Stat(path)
+	if err != nil {
+		return err
+	}
+
+	if !info.IsDir() {
+		return addFileToZip(zipWriter, path, path)
+	}
+
+	return filepath.Walk(path, func(filePath string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+
+		if info.IsDir() {
+			return nil
+		}
+
+		relPath, err := filepath.Rel(".", filePath)
+		if err != nil {
+			return err
+		}
+
+		return addFileToZip(zipWriter, filePath, relPath)
+	})
+}
+
+func addFileToZip(zipWriter *zip.Writer, filePath, zipPath string) error {
+	file, err := os.Open(filePath)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	info, err := file.Stat()
+	if err != nil {
+		return err
+	}
+
+	header, err := zip.FileInfoHeader(info)
+	if err != nil {
+		return err
+	}
+	header.Name = zipPath
+	header.Method = zip.Deflate
+
+	writer, err := zipWriter.CreateHeader(header)
+	if err != nil {
+		return err
+	}
+
+	_, err = io.Copy(writer, file)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Added: %s\n", zipPath)
+	return nil
+}
