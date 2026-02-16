@@ -1,8 +1,10 @@
 package backup
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
+	"os"
 	"strings"
 
 	"github.com/byt3roof/odoo-backup/internal/config"
@@ -47,16 +49,58 @@ func CreateManifest() {
 		results[key] = strings.TrimSpace(output)
 	}
 
-	pgVersion := results["postgres_version"]
-	fields := strings.Fields(pgVersion)
-
-	fmt.Println("Modules Found:")
-	fmt.Println(results["installed_modules"])
-
-	if len(fields) > 1 {
-		version := fields[1]
-		fmt.Printf("Postgres Version: %s\n", version)
+	pgFields := strings.Fields(results["postgres_version"])
+	pgVer := "unknown"
+	if len(pgFields) > 1 {
+		pgVer = pgFields[1]
 	}
 
-	fmt.Printf("Odoo Version: %s\n", results["odoo_version"])
+	moduleMap := parseModules(results["installed_modules"])
+
+	manifest := Manifest{
+		OdooDump:     "1",
+		DbName:       cfg.TargetDir,
+		Version:      results["odoo_version"],
+		VersionInfo:  []interface{}{19, 0, 0, "final", 0, ""},
+		MajorVersion: getMajorVersion(results["odoo_version"]),
+		PgVersion:    pgVer,
+		Modules:      moduleMap,
+	}
+
+	file, err := json.MarshalIndent(manifest, "", "    ")
+	if err != nil {
+		log.Fatalf("Error marshaling manifest to JSON: %v", err)
+	}
+
+	err = os.WriteFile("manifest.json", file, 0644)
+	if err != nil {
+		log.Fatalf("Error writing manifest.json: %v", err)
+	}
+
+	fmt.Println("Successfully created manifest.json")
+}
+
+func parseModules(raw string) map[string]string {
+	mods := make(map[string]string)
+	lines := strings.Split(raw, "\n")
+
+	for _, line := range lines {
+		parts := strings.Split(line, "|")
+
+		if len(parts) == 2 {
+			mods[strings.TrimSpace(parts[0])] = strings.TrimSpace(parts[1])
+		}
+	}
+
+	return mods
+}
+
+func getMajorVersion(version string) string {
+	parts := strings.Split(version, ".")
+
+	if len(parts) >= 2 {
+		return parts[0] + "." + parts[1]
+	}
+
+	return version
 }
