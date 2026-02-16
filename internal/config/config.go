@@ -15,6 +15,7 @@ type Config struct {
 	FilestrPth  string
 	DBName      string
 	DBPassword  string
+	Instance    string
 }
 
 func LoadConfig() (*Config, error) {
@@ -31,6 +32,7 @@ func LoadConfig() (*Config, error) {
 		FilestrPth:  os.Getenv("FILESTORE_PATH"),
 		DBName:      os.Getenv("DB_NAME"),
 		DBPassword:  os.Getenv("DB_PASSWORD"),
+		Instance:    os.Getenv("INSTANCE"),
 	}
 
 	return cfg, nil
