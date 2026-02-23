@@ -66,7 +66,7 @@ func CreateManifest(data ManifestData) {
 
 	manifest := Manifest{
 		OdooDump:     "1",
-		DbName:       cfg.TargetDir,
+		DbName:       data.InstanceName,
 		Version:      results["odoo_version"],
 		VersionInfo:  []interface{}{19, 0, 0, "final", 0, ""},
 		MajorVersion: getMajorVersion(results["odoo_version"]),
