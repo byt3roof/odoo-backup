@@ -12,7 +12,16 @@ import (
 	"github.com/byt3roof/odoo-backup/internal/config"
 )
 
-func CreateZip() {
+type OdooInstanceData struct {
+	ContainerName string
+	DbName        string
+	DbUser        string
+	DbPassword    string
+	FilestorePath string
+	InstanceName  string
+}
+
+func CreateZip(instance OdooInstanceData) {
 	var wg sync.WaitGroup
 	wg.Add(3)
 
