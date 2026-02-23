@@ -10,6 +10,8 @@ import (
 	"sync"
 
 	"github.com/byt3roof/odoo-backup/internal/config"
+	"github.com/byt3roof/odoo-backup/internal/services/security"
+	"golang.org/x/crypto/argon2"
 )
 
 type OdooInstanceData struct {
