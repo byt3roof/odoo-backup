@@ -21,7 +21,14 @@ type Manifest struct {
 	Modules      map[string]string `json:"modules"`
 }
 
-func CreateManifest() {
+type ManifestData struct {
+	InstanceName  string
+	FilestorePath string
+	DbName        string
+	DbPassword    string
+}
+
+func CreateManifest(data ManifestData) {
 	cfg, err := config.LoadConfig()
 	if err != nil {
 		log.Fatalf("Error loading config: %v", err)
