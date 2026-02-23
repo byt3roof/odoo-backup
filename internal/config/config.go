@@ -26,9 +26,6 @@ func LoadConfig() (*Config, error) {
 		SSHUser:     os.Getenv("SSH_USER"),
 		SSHPassword: os.Getenv("SSH_PASSWORD"),
 		RemoteAddr:  os.Getenv("REMOTE_ADDR"),
-		TargetDir:   os.Getenv("TARGET_ROUTE"),
-		FilestrPth:  os.Getenv("FILESTORE_PATH"),
-		DBName:      os.Getenv("DB_NAME"),
 		DBPassword:  os.Getenv("DB_PASSWORD"),
 		Instance:    os.Getenv("INSTANCE"),
 	}
