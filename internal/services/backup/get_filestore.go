@@ -13,7 +13,7 @@ import (
 	initSSH "github.com/byt3roof/odoo-backup/internal/services/ssh"
 )
 
-func GetFilestore() {
+func GetFilestore(filestorePath string) {
 	cfg, err := config.LoadConfig()
 
 	parentDir := cfg.FilestrPth
