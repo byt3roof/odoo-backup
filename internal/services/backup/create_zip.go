@@ -38,7 +38,12 @@ func CreateZip(instance OdooInstanceData) {
 
 	go func() {
 		defer wg.Done()
-		CreatePgDump()
+		CreatePgDump(
+			DumpData{
+				instance.ContainerName,
+				instance.DbName,
+				instance.DbUser,
+			})
 	}()
 
 	go func() {
