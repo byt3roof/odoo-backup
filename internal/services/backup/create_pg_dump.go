@@ -18,9 +18,9 @@ type DumpData struct {
 func CreatePgDump(data DumpData) {
 	cfg, err := config.LoadConfig()
 
-	container := "whit3roof-db-1"
-	dbName := "whit3roof"
-	dbUser := "odoo"
+	container := data.ContainerName
+	dbName := data.DbName
+	dbUser := data.DbUser
 
 	cmd := fmt.Sprintf("docker exec %s pg_dump -U %s -d %s --no-owner --no-acl -F p", container, dbUser, dbName)
 
