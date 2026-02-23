@@ -25,6 +25,17 @@ func CreateZip(instance OdooInstanceData) {
 	var wg sync.WaitGroup
 	wg.Add(3)
 
+	cfg, err := config.LoadConfig()
+	if err != nil {
+		log.Fatalf("Error loading config: %v", err)
+	}
+
+	password := cfg.Password
+	salt := []byte(cfg.Salt)
+	key := argon2.IDKey([]byte(password), salt, 1, 64*1024, 4, 32)
+
+	plainDbPassword, _ := security.Decrypt(instance.DbPassword, key)
+
 	go func() {
 		defer wg.Done()
 		CreatePgDump()
