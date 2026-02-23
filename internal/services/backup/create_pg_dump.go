@@ -9,7 +9,13 @@ import (
 	initSSH "github.com/byt3roof/odoo-backup/internal/services/ssh"
 )
 
-func CreatePgDump() {
+type DumpData struct {
+	ContainerName string
+	DbName        string
+	DbUser        string
+}
+
+func CreatePgDump(data DumpData) {
 	cfg, err := config.LoadConfig()
 
 	container := "whit3roof-db-1"
