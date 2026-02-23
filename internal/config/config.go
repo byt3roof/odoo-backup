@@ -12,7 +12,8 @@ type Config struct {
 	SSHPassword string
 	RemoteAddr  string
 	DBPassword  string
-	Instance    string
+	Password    string
+	Salt        string
 }
 
 func LoadConfig() (*Config, error) {
