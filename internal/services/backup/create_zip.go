@@ -50,21 +50,23 @@ func CreateZip(instance OdooInstanceData) {
 
 	go func() {
 		defer wg.Done()
-		GetFilestore()
+		GetFilestore(instance.FilestorePath)
 	}()
 
 	go func() {
 		defer wg.Done()
-		CreateManifest()
+		CreateManifest(
+			ManifestData{
+				instance.InstanceName,
+				instance.FilestorePath,
+				instance.ContainerName,
+				plainDbPassword,
+			})
 	}()
 
 	wg.Wait()
 
-	cfg, err := config.LoadConfig()
-	if err != nil {
-		log.Fatalf("Failed to load config for zip creation: %v", err)
-	}
-	zipFileName := cfg.Instance + "_backup.zip"
+	zipFileName := instance.InstanceName + "_backup.zip"
 	fmt.Println("Creating zip archive...")
 
 	err = w(zipFileName, []string{"filestore", "dump.sql", "manifest.json"})
