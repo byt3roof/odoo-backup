@@ -16,7 +16,7 @@ import (
 func GetFilestore(filestorePath string) {
 	cfg, err := config.LoadConfig()
 
-	parentDir := cfg.FilestrPth
+	parentDir := filestorePath
 	tarFileName := "filestore.tar.gz"
 	extractDir := "./filestore"
 
