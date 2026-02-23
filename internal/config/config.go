@@ -11,9 +11,6 @@ type Config struct {
 	SSHUser     string
 	SSHPassword string
 	RemoteAddr  string
-	TargetDir   string
-	FilestrPth  string
-	DBName      string
 	DBPassword  string
 	Instance    string
 }
