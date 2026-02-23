@@ -27,7 +27,8 @@ func LoadConfig() (*Config, error) {
 		SSHPassword: os.Getenv("SSH_PASSWORD"),
 		RemoteAddr:  os.Getenv("REMOTE_ADDR"),
 		DBPassword:  os.Getenv("DB_PASSWORD"),
-		Instance:    os.Getenv("INSTANCE"),
+		Password:    os.Getenv("PASSWORD"),
+		Salt:        os.Getenv("SALT"),
 	}
 
 	return cfg, nil
