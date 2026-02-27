@@ -2,12 +2,14 @@ package backup
 
 import (
 	"archive/zip"
+	"context"
 	"fmt"
 	"io"
 	"log"
 	"os"
 	"path/filepath"
 	"sync"
+	"time"
 
 	"github.com/byt3roof/odoo-backup/internal/config"
 	"github.com/byt3roof/odoo-backup/internal/services/security"
