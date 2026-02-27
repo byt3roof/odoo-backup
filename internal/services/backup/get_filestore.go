@@ -87,7 +87,6 @@ func GetFilestore(filestorePath string) {
 			}
 
 			outFile.Close()
-			fmt.Printf("Extracted: %s\n", header.Name)
 		}
 	}
 
