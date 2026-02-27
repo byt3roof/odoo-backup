@@ -176,6 +176,5 @@ func addFileToZip(zipWriter *zip.Writer, filePath, zipPath string) error {
 		return err
 	}
 
-	fmt.Printf("Added: %s\n", zipPath)
 	return nil
 }
