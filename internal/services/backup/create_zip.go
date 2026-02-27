@@ -66,7 +66,8 @@ func CreateZip(instance OdooInstanceData) {
 
 	wg.Wait()
 
-	zipFileName := instance.InstanceName + "_backup.zip"
+	utcDate := time.Now().UTC().Format("02-01-2006")
+	zipFileName := instance.InstanceName + "_" + utcDate + "_backup.zip"
 	fmt.Println("Creating zip archive...")
 
 	err = w(zipFileName, []string{"filestore", "dump.sql", "manifest.json"})
