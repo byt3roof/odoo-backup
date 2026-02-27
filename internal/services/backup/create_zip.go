@@ -77,6 +77,14 @@ func CreateZip(instance OdooInstanceData) {
 
 	fmt.Printf("Created %s\n", zipFileName)
 
+	ctx := context.Background()
+	err = UploadToS3(ctx, zipFileName, "backups/"+zipFileName, cfg.S3Config)
+	if err != nil {
+		log.Printf("Warning: Failed to upload to S3: %v", err)
+	} else {
+		fmt.Printf("Uploaded to S3: %s\n", zipFileName)
+	}
+
 	fmt.Println("Cleaning up...")
 	for _, path := range []string{"filestore", "dump.sql", "manifest.json"} {
 		if err := os.RemoveAll(path); err != nil {
