@@ -72,7 +72,7 @@ func CreateZip(instance OdooInstanceData) {
 	zipFileName := instance.InstanceName + "_" + utcDate + "_backup.zip"
 	fmt.Println("Creating zip archive...")
 
-	err = w(zipFileName, []string{"filestore", "dump.sql", "manifest.json"})
+	sizeMB, err := w(zipFileName, []string{"filestore", "dump.sql", "manifest.json"})
 	if err != nil {
 		log.Fatalf("Failed to create zip: %v", err)
 	}
