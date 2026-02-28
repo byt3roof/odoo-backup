@@ -22,7 +22,21 @@ type DiscordPayload struct {
 	Embeds []Embed `json:"embeds"`
 }
 
-func SendDiscordWebhook(url string, payload DiscordPayload) error {
+var (
+	successColor = 0x00FF00
+	failureColor = 0xFF0000
+)
+
+func SendToDiscord(url string, payload DiscordPayload, succeed bool) error {
+	color := failureColor
+	if succeed {
+		color = successColor
+	}
+
+	for i := range payload.Embeds {
+		payload.Embeds[i].Color = color
+	}
+
 	jsonData, err := json.Marshal(payload)
 	if err != nil {
 		return err
