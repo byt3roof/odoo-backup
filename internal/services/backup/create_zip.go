@@ -99,10 +99,10 @@ func CreateZip(instance OdooInstanceData) {
 	fmt.Println("Backup complete!")
 }
 
-func w(zipFileName string, paths []string) error {
+func w(zipFileName string, paths []string) (float64, error) {
 	zipFile, err := os.Create(zipFileName)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer zipFile.Close()
 
@@ -112,11 +112,18 @@ func w(zipFileName string, paths []string) error {
 	for _, path := range paths {
 		err := addToZip(zipWriter, path)
 		if err != nil {
-			return err
+			return 0, err
 		}
 	}
 
-	return nil
+	info, err := os.Stat(zipFileName)
+	if err != nil {
+		return 0, err
+	}
+
+	sizeMB := float64(info.Size()) / (1024 * 1024)
+
+	return sizeMB, nil
 }
 
 func addToZip(zipWriter *zip.Writer, path string) error {
