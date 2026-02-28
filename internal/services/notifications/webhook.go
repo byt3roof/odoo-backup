@@ -37,3 +37,26 @@ func SendDiscordWebhook(url string, payload DiscordPayload) error {
 
 	return nil
 }
+
+func SendBackupNotification(cfg *config.Config, instanceName string, sizeMB float64, err error, success bool) error {
+	description := fmt.Sprintf("%s - %.2f MB", instanceName, sizeMB)
+
+	if err != nil {
+		description = fmt.Sprintf("%s - %.2f MB - Intance only stored on local \n\n```\n%v\n```", instanceName, sizeMB, err)
+	}
+
+	payload := DiscordPayload{
+		Embeds: []Embed{
+			{
+				Title:       "Backup Summary",
+				Description: description,
+				Timestamp:   time.Now().Format(time.RFC3339),
+				Footer: map[string]interface{}{
+					"text": "GoOdoo backup system",
+				},
+			},
+		},
+	}
+
+	return SendToDiscord(cfg.DiscordWebhook, payload, success)
+}
