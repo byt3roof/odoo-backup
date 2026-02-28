@@ -15,6 +15,7 @@ type Config struct {
 	Password    string
 	Salt        string
 	S3Config
+	DiscordWebhook string
 }
 
 type S3Config struct {
@@ -43,6 +44,7 @@ func LoadConfig() (*Config, error) {
 			S3Endpoint:      os.Getenv("S3_ENDPOINT"),
 			BucketName:      os.Getenv("BUCKET_NAME"),
 		},
+		DiscordWebhook: os.Getenv("DISCORD_WEBHOOK"),
 	}
 
 	return cfg, nil
