@@ -89,6 +89,11 @@ func CreateZip(instance OdooInstanceData) {
 
 		log.Printf("Warning: Failed to upload to S3: %v", err)
 	} else {
+		notiErr := notifications.SendBackupNotification(cfg, instance.InstanceName, sizeMB, err, true)
+		if notiErr != nil {
+			log.Printf("failed to deliver notification: %v", notiErr)
+		}
+
 		fmt.Printf("Uploaded to S3: %s\n", zipFileName)
 	}
 
