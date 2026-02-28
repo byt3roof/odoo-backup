@@ -28,7 +28,7 @@ type S3Config struct {
 func LoadConfig() (*Config, error) {
 	err := godotenv.Load()
 	if err != nil {
-		return nil, fmt.Errorf("Error loading .env file")
+		return nil, fmt.Errorf("error loading .env file")
 	}
 
 	cfg := &Config{
