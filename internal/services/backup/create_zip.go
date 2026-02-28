@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/byt3roof/odoo-backup/internal/config"
+	"github.com/byt3roof/odoo-backup/internal/services/notifications"
 	"github.com/byt3roof/odoo-backup/internal/services/security"
 	"golang.org/x/crypto/argon2"
 )
