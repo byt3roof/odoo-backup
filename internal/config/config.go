@@ -18,13 +18,6 @@ type Config struct {
 	DiscordWebhook string
 }
 
-type S3Config struct {
-	AccessKeyId     string
-	SecretAccessKey string
-	S3Endpoint      string
-	BucketName      string
-}
-
 func LoadConfig() (*Config, error) {
 	err := godotenv.Load()
 	if err != nil {
