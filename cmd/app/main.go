@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/byt3roof/odoo-backup/internal/config"
 	"github.com/byt3roof/odoo-backup/internal/db"
 	"github.com/byt3roof/odoo-backup/internal/services/backup"
+	"github.com/byt3roof/odoo-backup/internal/services/notifications"
 )
 
 func main() {
-	start := time.Now()
-
 	ctx := context.Background()
 
 	cfg, _ := config.LoadConfig()
@@ -43,6 +43,5 @@ func main() {
 		})
 	}
 
-	elapsed := time.Since(start)
 	fmt.Println("Backup process took: ", elapsed)
 }
