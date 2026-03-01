@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/byt3roof/odoo-backup/internal/config"
 	"github.com/byt3roof/odoo-backup/internal/db"
@@ -43,5 +42,4 @@ func main() {
 		})
 	}
 
-	fmt.Println("Backup process took: ", elapsed)
 }
