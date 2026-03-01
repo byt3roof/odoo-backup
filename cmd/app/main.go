@@ -14,6 +14,8 @@ func main() {
 
 	ctx := context.Background()
 
+	cfg, _ := config.LoadConfig()
+
 	client, err := db.MongoConnection(ctx)
 	if err != nil {
 		panic(err)
