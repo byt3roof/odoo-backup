@@ -24,6 +24,11 @@ func main() {
 
 	results, err := db.FetchCollection(ctx, client, "odoo", "instances", 10)
 	if err != nil {
+		notiErr := notifications.SendBackupNotification(cfg, "", 0, err, false)
+		if notiErr != nil {
+			fmt.Printf("failed to deliver notification: %v", notiErr)
+		}
+
 		panic(err)
 	}
 
